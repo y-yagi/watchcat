@@ -10,7 +10,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'oxidize-rb/actions@v1.5.0'
         - 'ruby/setup-ruby@v1.345.0'
-        - 'rubygems/configure-rubygems-credentials@v2.1.0'
+        - 'rubygems/configure-rubygems-credentials@v2.2.0'
     '.github/workflows/verify-lockfile.yml':
         - 'actions/checkout@v7.0.1'
 dependencies:
@@ -60,8 +60,8 @@ dependencies:
         commit: 'sha1-145243922b4465b78e04dd66294782c7de45901f'
         owner_id: 210414
         repo_id: 231208785
-    'rubygems/configure-rubygems-credentials@v2.1.0':
-        ref: 'v2.1.0'
-        commit: 'sha1-dc5a8d8553e6ee01fc26761a49e99e733d17954a'
+    'rubygems/configure-rubygems-credentials@v2.2.0':
+        ref: 'v2.2.0'
+        commit: 'sha1-c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f'
         owner_id: 208761
         repo_id: 631633510
