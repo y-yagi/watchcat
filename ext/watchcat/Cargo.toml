@@ -15,5 +15,5 @@ macos_kqueue = ["notify/macos_kqueue"]
 [dependencies]
 crossbeam-channel = "0.5.15"
 magnus = { version = "0.9", features = ["rb-sys"] }
-notify = { version = "8.2.0", default-features = false, features = ["crossbeam-channel"] }
+notify = { version = "9.0.0", default-features = false, features = ["crossbeam-channel"] }
 rb-sys = "0.9.128"
