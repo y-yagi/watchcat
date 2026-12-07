@@ -44,7 +44,7 @@ jobs:
         ruby-version: "3.3"
 
     - name: Configure trusted publishing credentials
-      uses: rubygems/configure-rubygems-credentials@v2.1.0
+      uses: rubygems/configure-rubygems-credentials@v2.2.0
 
     - name: Release source gem
       run: |
@@ -92,7 +92,7 @@ jobs:
       shell: bash
 
     - name: Configure trusted publishing credentials
-      uses: rubygems/configure-rubygems-credentials@v2.1.0
+      uses: rubygems/configure-rubygems-credentials@v2.2.0
 
     - name: Release gem
       run: gem push ${{ steps.cross-gem.outputs.gem-path }}
