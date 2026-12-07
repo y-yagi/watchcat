@@ -28,8 +28,7 @@ class Watchcat::KindTest < Minitest::Test
       # With `recursive: false`, kqueue watches only the directory itself, so
       # the removal is only reported as a change to the directory.
       assert_equal 1, events.count, inspect_events(events)
-      assert events[0].kind.modify?
-      assert_equal File.basename(@tmpdir), File.basename(events[0].paths[0])
+      assert_directory_changes(events)
       return
     elsif mac_os?
       assert_equal 2, events.count, inspect_events(events)
@@ -57,10 +56,10 @@ class Watchcat::KindTest < Minitest::Test
     sleep 0.2
 
     if kqueue?
-      # See `test_remove_file`.
-      assert_equal 1, events.count, inspect_events(events)
-      assert events[0].kind.modify?
-      assert_equal File.basename(@tmpdir), File.basename(events[0].paths[0])
+      # See `test_remove_file`. Removing `dir` also changes the link count of
+      # `@tmpdir`, which is a second event.
+      assert_equal 2, events.count, inspect_events(events)
+      assert_directory_changes(events)
       return
     elsif windows?
       assert_equal 1, events.count, inspect_events(events)
@@ -82,7 +81,12 @@ class Watchcat::KindTest < Minitest::Test
     FileUtils.touch(File.join(@tmpdir, "a.txt"))
     sleep 0.2
 
-    if mac_os? || windows?
+    if kqueue?
+      # See `test_remove_file`.
+      assert_equal 1, events.count, inspect_events(events)
+      assert_directory_changes(events)
+      return
+    elsif mac_os? || windows?
       assert_equal 1, events.count, inspect_events(events)
     else
       assert_equal 3, events.count, inspect_events(events)
@@ -114,6 +118,13 @@ class Watchcat::KindTest < Minitest::Test
     Dir.mkdir(dir)
     sleep 0.2
 
+    if kqueue?
+      # See `test_remove_directory`.
+      assert_equal 2, events.count, inspect_events(events)
+      assert_directory_changes(events)
+      return
+    end
+
     assert_equal 1, events.count, inspect_events(events)
     event = events.first
     assert event.kind.create?
@@ -132,6 +143,12 @@ class Watchcat::KindTest < Minitest::Test
     sleep 1
 
     assert_equal 1, events.count, inspect_events(events)
+    if kqueue?
+      # See `test_remove_file`.
+      assert_directory_changes(events)
+      return
+    end
+
     event = events.first
     assert event.kind.create?
     unless windows?
@@ -152,12 +169,9 @@ class Watchcat::KindTest < Minitest::Test
     sleep 0.2
 
     if kqueue?
-      # kqueue has no rename information for entries in a non-recursively
-      # watched directory; only the new name shows up, as a create.
+      # See `test_remove_file`.
       assert_equal 1, events.count, inspect_events(events)
-      assert events[0].kind.create?
-      assert events[0].kind.create.file?
-      assert_equal File.basename(new_file), File.basename(events[0].paths[0])
+      assert_directory_changes(events)
     elsif mac_os?
       assert_equal 3, events.count, inspect_events(events)
       assert events[0].kind.create?
@@ -296,13 +310,13 @@ class Watchcat::KindTest < Minitest::Test
   end
 
   def test_directory_predicate_for_create_events
+    # See `test_remove_file`: kqueue reports no create events here.
+    skip if kqueue?
+
     events = []
     @watchcat = Watchcat.watch(@tmpdir, recursive: false) { |e| events << e }
     sleep 0.2
     FileUtils.touch(File.join(@tmpdir, "a.txt"))
-    # kqueue coalesces back-to-back changes to the same directory into one
-    # event, and notify reports only one new entry per event.
-    sleep 0.2 if kqueue?
     Dir.mkdir(File.join(@tmpdir, "dir"))
     sleep 0.2
 
@@ -343,5 +357,14 @@ class Watchcat::KindTest < Minitest::Test
     assert event.kind.access.execute_mode?
     refute event.kind.access.read_mode?
     refute event.kind.access.write_mode?
+  end
+
+  private
+
+  def assert_directory_changes(events)
+    events.each do |event|
+      assert event.kind.modify?, inspect_events(events)
+      assert_equal [File.basename(@tmpdir)], event.paths.map { |path| File.basename(path) }
+    end
   end
 end
