@@ -75,10 +75,15 @@ class WatchcatTest < Minitest::Test
     FileUtils.touch(File.join(sub_dir, "d.txt"))
     sleep 0.2
 
-    if mac_os? || windows?
+    if kqueue?
+      # Creating `c` also changes the link count of `@tmpdir`.
+      assert_equal 5, events.count, inspect_events(events)
+    elsif mac_os? || windows?
       assert_equal 4, events.count, inspect_events(events)
     else
-      assert_equal 11, events.count, inspect_events(events)
+      # notify opens `c` while adding it to the recursive watch, which is
+      # reported as two `Access(Open)` events on it.
+      assert_equal 13, events.count, inspect_events(events)
     end
   end
 
@@ -310,12 +315,15 @@ class WatchcatTest < Minitest::Test
     FileUtils.remove_dir(sub_dir)
     sleep 0.2
 
-    if mac_os?
+    if kqueue?
+      assert_equal 10, events.count, inspect_events(events)
+    elsif mac_os?
       assert_equal 6, events.count, inspect_events(events)
     elsif windows?
       assert_equal 5, events.count, inspect_events(events)
     else
-      assert_equal 13, events.count, inspect_events(events)
+      # See `test_watch_directory_with_recursive`.
+      assert_equal 15, events.count, inspect_events(events)
     end
   end
 

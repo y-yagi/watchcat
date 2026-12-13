@@ -110,6 +110,10 @@ class Watchcat::EventHandlerTest < Minitest::Test
   end
 
   def test_handler_receives_real_create_and_rename_events
+    # With `recursive: false`, kqueue reports changes in the directory only as
+    # changes to the directory itself, so there are no create or rename events.
+    skip if kqueue?
+
     handler = RecordingHandler.new
     sleep 0.2
     @watchcat = Watchcat.watch(@tmpdir, recursive: false, handler: handler)

@@ -31,6 +31,8 @@ gem "watchcat", force_ruby_platform: true
 $ bundle config build.watchcat --with-backend=kqueue
 ```
 
+With kqueue and `recursive: false`, only the watched directory itself is watched. Creating, removing or renaming an entry in it is reported as a `modify` event on the directory, without the entry's path, and changes to existing files in it are not reported. Use `recursive: true` to get events for the entries.
+
 ## Installation
 
 Install the gem and add to the application's Gemfile by executing:
