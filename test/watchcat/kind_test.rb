@@ -59,6 +59,9 @@ class Watchcat::KindTest < Minitest::Test
       assert_equal 2, events.count, inspect_events(events)
       assert_directory_changes(events)
       return
+    elsif mac_os?
+      events = without_replayed_create(events)
+      assert_equal 1, events.count, inspect_events(events)
     elsif windows?
       assert_equal 1, events.count, inspect_events(events)
     else
@@ -355,7 +358,7 @@ class Watchcat::KindTest < Minitest::Test
 
   private
 
-  # FSEvents can report the creation of a file made just before the watch
+  # FSEvents can report the creation of an entry made just before the watch
   # started, as a `Create` event ahead of the change under test. Whether it
   # does depends on timing.
   def without_replayed_create(events)
