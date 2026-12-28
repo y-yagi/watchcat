@@ -1,10 +1,13 @@
 ## Unreleased
 
+## 0.7.1
+
+* Drop support for Ruby 4.1 temporary.
+
 ## 0.7.0
 
 * Add a `kqueue` backend option for macOS builds from source (`WATCHCAT_BACKEND=kqueue` or `--with-backend=kqueue`), as an alternative to the default FSEvents backend. Precompiled gems still always use FSEvents.
 * Update notify to 9.0. On Linux, a recursive watch now also reports `access` (open) events on a newly created directory, because notify opens it to extend the watch.
-* Support Ruby 4.1
 
 ## 0.6.1
 
